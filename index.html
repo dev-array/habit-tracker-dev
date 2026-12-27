@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Habit Tracker" />
+  <meta name="description" content="Live Habit Tracker - Build unstoppable daily streaks with real-time progress rings, analytics, and smart checklists." />
+  <title>Live Habit Tracker — Build Unstoppable Streaks</title>
+
+  <!-- Inline SVG Favicon (Works on Desktop Tabs & Shortcuts) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2300f2fe'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='%23070b14'/%3E%3Ccircle cx='64' cy='64' r='44' fill='none' stroke='url(%23g)' stroke-width='10' stroke-linecap='round'/%3E%3Cpath d='M44 66l14 14 28-30' fill='none' stroke='url(%23g)' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2300f2fe'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='36' fill='%23070b14'/%3E%3Ccircle cx='90' cy='90' r='58' fill='none' stroke='url(%23g)' stroke-width='14' stroke-linecap='round'/%3E%3Cpath d='M62 92l20 20 38-42' fill='none' stroke='url(%23g)' stroke-width='15' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --bg: #050811;
+      --surface: rgba(14, 21, 37, 0.85);
+      --surface-solid: #0e1525;
+      --border: rgba(56, 189, 248, 0.14);
+      --border-hover: rgba(56, 189, 248, 0.38);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #00d2ff;
+      --accent-2: #2563eb;
+      --success: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 18px;
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100dvh;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(0, 210, 255, 0.12), transparent 38%),
+        radial-gradient(circle at 85% 20%, rgba(37, 99, 235, 0.14), transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.06), transparent 45%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+      padding-bottom: calc(24px + var(--safe-bottom));
+    }
+
+    button, input, select {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 18px 16px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 12px rgba(0, 210, 255, 0.35));
+    }
+
+    .brand-text h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      background: linear-gradient(90deg, #00f2fe, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.15;
+    }
+
+    .brand-text span {
+      font-size: 0.7rem;
+      letter-spacing: 1.4px;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #00d2ff, #2563eb);
+      color: #fff;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(0, 210, 255, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary:active { transform: scale(0.95); }
+
+    .btn-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-icon:hover { border-color: var(--border-hover); color: var(--accent); }
+    .btn-icon:active { transform: scale(0.92); }
+
+    /* Glass Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      margin-bottom: 14px;
+    }
+
+    /* Date Bar */
+    .date-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .date-center {
+      text-align: center;
+      flex: 1;
+    }
+
+    .date-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .date-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .today-badge {
+      background: rgba(0, 210, 255, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(0, 210, 255, 0.35);
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .date-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Progress Rings Grid */
+    .rings-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .ring-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 8px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 78px;
+      height: 78px;
+    }
+
+    .ring-wrap svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: rgba(148, 163, 184, 0.14);
+      stroke-width: 7;
+    }
+
+    .ring-fg {
+      fill: none;
+      stroke: url(#ringGrad);
+      stroke-width: 7;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ring-val {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
+    .ring-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Streak Row */
+    .streak-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .streak-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .streak-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+
+    .streak-icon.fire { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .streak-icon.trophy { background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.3); }
+
+    .streak-info span { display: block; font-size: 0.74rem; color: var(--muted); }
+    .streak-info strong { font-size: 1.05rem; font-weight: 800; }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 2px 10px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .count-pill {
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--text);
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Checklist */
+    .habit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .habit-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+      user-select: none;
+    }
+
+    .habit-item:active { transform: scale(0.985); }
+    .habit-item.done {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .checkbox {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 2px solid rgba(148, 163, 184, 0.45);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .habit-item.done .checkbox {
+      background: linear-gradient(135deg, #10b981, #00d2ff);
+      border-color: transparent;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.4);
+    }
+
+    .checkbox svg {
+      width: 15px;
+      height: 15px;
+      stroke: #fff;
+      stroke-width: 3;
+      fill: none;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .habit-item.done .checkbox svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .habit-body { flex: 1; min-width: 0; }
+    .habit-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      transition: color 0.2s;
+    }
+
+    .habit-item.done .habit-name {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .habit-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .cat-tag {
+      background: rgba(56, 189, 248, 0.14);
+      color: #38bdf8;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.68rem;
+    }
+
+    .habit-streak {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    /* Charts & Calendar */
+    .chart-bars {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      height: 115px;
+      padding-top: 10px;
+    }
+
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar-track {
+      width: 100%;
+      max-width: 28px;
+      height: 82px;
+      background: rgba(148, 163, 184, 0.1);
+      border-radius: 8px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      width: 100%;
+      background: linear-gradient(180deg, #00f2fe, #2563eb);
+      border-radius: 8px;
+      transition: height 0.45s ease;
+    }
+
+    .bar-day { font-size: 0.7rem; color: var(--muted); font-weight: 600; }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .cal-day-name {
+      text-align: center;
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-weight: 700;
+      padding-bottom: 4px;
+    }
+
+    .cal-cell {
+      aspect-ratio: 1;
+      border-radius: 8px;
+      background: rgba(148, 163, 184, 0.08);
+      display: grid;
+      place-items: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .cal-cell.lvl-1 { background: rgba(0, 210, 255, 0.2); color: #e0f2fe; }
+    .cal-cell.lvl-2 { background: rgba(0, 210, 255, 0.48); color: #fff; }
+    .cal-cell.lvl-3 { background: linear-gradient(135deg, #00d2ff, #2563eb); color: #fff; }
+    .cal-cell.is-today { outline: 2px solid #fff; outline-offset: -2px; }
+
+    /* Ad Slot Placeholder */
+    .ad-slot {
+      border: 1px dashed rgba(148, 163, 184, 0.22);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin: 16px 0;
+      background: rgba(14, 21, 37, 0.45);
+    }
+
+    /* Footer Links (iPhone Friendly) */
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .footer-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .footer-btn:hover, .footer-btn:active {
+      color: var(--accent);
+      border-color: var(--border-hover);
+    }
+
+    /* Modal System (iPhone Safari Rock-Solid) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 17, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 9999;
+      padding: 12px 12px calc(12px + var(--safe-bottom));
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    @media (min-width: 600px) {
+      .modal-backdrop { align-items: center; }
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      max-height: 82dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-hover);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      animation: slideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(28px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h2 { font-size: 1.05rem; font-weight: 800; }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #070b14;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .edit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #070b14;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+
+    .btn-del {
+      background: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .info-text {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+
+    .info-text ul { padding-left: 18px; margin-top: 8px; }
+    .info-text li { margin-bottom: 6px; }
+
+    /* Confetti Canvas */
+    #confetti {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10000;
+    }
+  </style>
+</head>
+<body>
+  <!-- Shared SVG Gradient -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#00f2fe" />
+        <stop offset="100%" stop-color="#2563eb" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <canvas id="confetti"></canvas>
+
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 128 128">
+          <defs>
+            <linearGradient id="logoG" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#00f2fe" />
+              <stop offset="100%" stop-color="#2563eb" />
+            </linearGradient>
+          </defs>
+          <circle cx="64" cy="64" r="48" fill="none" stroke="url(#logoG)" stroke-width="11" stroke-linecap="round"/>
+          <path d="M42 66l15 15 30-32" fill="none" stroke="url(#logoG)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="brand-text">
+          <h1>HABIT TRACK</h1>
+          <span>Live Habit Tracker</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn-primary" id="openAddBtn">+ Add Habit</button>
+        <button class="btn-icon" id="resetBtn" title="Reset Data" aria-label="Reset Data">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Date Navigation -->
+    <div class="card date-bar">
+      <button class="btn-icon" id="prevDayBtn" aria-label="Previous Day">‹</button>
+      <div class="date-center">
+        <div class="date-title-row">
+          <span class="date-title" id="dateTitle">Loading...</span>
+          <button class="today-badge" id="todayBtn">TODAY</button>
+        </div>
+        <div class="date-sub" id="dateSub">0 of 0 completed</div>
+      </div>
+      <button class="btn-icon" id="nextDayBtn" aria-label="Next Day">›</button>
+    </div>
+
+    <!-- Progress Rings -->
+    <div class="rings-grid">
+      <div class="ring-card">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 80 80">
+            <circle class="ring-bg" cx="40" cy="40" r="33"/>
+            <circle class="ring-fg" id="dailyRing" cx="40" cy="40" r="33" stroke-dasharray="207.35" stroke-dashoffset="207.35"/>
+          </svg>
+          <div class="ring-val" id="dailyPct">0%</div>
+        </div>
+        <span class="ring-label">Daily</span>
+      </div>
+      <div class="ring-card">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 80 80">
+            <circle class="ring-bg" cx="40" cy="40" r="33"/>
+            <circle class="ring-fg" id="weeklyRing" cx="40" cy="40" r="33" stroke-dasharray="207.35" stroke-dashoffset="207.35"/>
+          </svg>
+          <div class="ring-val" id="weeklyPct">0%</div>
+        </div>
+        <span class="ring-label">Weekly</span>
+      </div>
+      <div class="ring-card">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 80 80">
+            <circle class="ring-bg" cx="40" cy="40" r="33"/>
+            <circle class="ring-fg" id="monthlyRing" cx="40" cy="40" r="33" stroke-dasharray="207.35" stroke-dashoffset="207.35"/>
+          </svg>
+          <div class="ring-val" id="monthlyPct">0%</div>
+        </div>
+        <span class="ring-label">Monthly</span>
+      </div>
+    </div>
+
+    <!-- Streak Cards -->
+    <div class="streak-grid">
+      <div class="streak-card">
+        <div class="streak-icon fire">🔥</div>
+        <div class="streak-info">
+          <span>Active Streak</span>
+          <strong id="activeStreak">0 days</strong>
+        </div>
+      </div>
+      <div class="streak-card">
+        <div class="streak-icon trophy">🏆</div>
+        <div class="streak-info">
+          <span>Best Streak</span>
+          <strong id="bestStreak">0 days</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Checklist -->
+    <div class="section-head">
+      <div class="section-title">
+        <span>Today's Checklist</span>
+        <span class="count-pill" id="habitCount">0</span>
+      </div>
+      <button class="btn-ghost" id="editHabitsBtn">Edit Habits</button>
+    </div>
+
+    <div class="habit-list" id="habitList"></div>
+
+    <!-- AdSense Ready Slot -->
+    <div class="ad-slot">
+      Advertisement Slot (Paste your AdSense &lt;ins&gt; code here)
+    </div>
+
+    <!-- Weekly Analytics -->
+    <div class="card">
+      <div class="section-title" style="margin-bottom:6px">Last 7 Days Consistency</div>
+      <div class="chart-bars" id="weeklyChart"></div>
+    </div>
+
+    <!-- Monthly Calendar Heatmap -->
+    <div class="card">
+      <div class="section-title" id="calTitle">Monthly Heatmap</div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+
+    <!-- Footer Links -->
+    <footer class="footer-links">
+      <button class="footer-btn" data-modal="how">How to Use</button>
+      <button class="footer-btn" data-modal="about">About Us</button>
+      <button class="footer-btn" data-modal="privacy">Privacy Policy</button>
+      <button class="footer-btn" data-modal="contact">Contact Us</button>
+    </footer>
+  </div>
+
+  <!-- Add Habit Modal -->
+  <div class="modal-backdrop" id="addModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Add New Habit</h2>
+        <button class="btn-icon close-modal" aria-label="Close">✕</button>
+      </div>
+      <form id="addForm">
+        <div class="form-group">
+          <label for="hName">Habit Name</label>
+          <input id="hName" type="text" placeholder="e.g. Morning Workout / Gym" required />
+        </div>
+        <div class="form-group">
+          <label for="hCat">Category</label>
+          <select id="hCat">
+            <option value="Fitness">Fitness</option>
+            <option value="Career">Career</option>
+            <option value="Learning">Learning</option>
+            <option value="Health">Health</option>
+            <option value="Mindset">Mindset</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="hTarget">Daily Target</label>
+          <input id="hTarget" type="text" placeholder="e.g. 45 mins" required />
+        </div>
+        <button class="btn-primary" type="submit" style="width:100%">Save Habit</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Habits Modal -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Manage Habits</h2>
+        <button class="btn-icon close-modal" aria-label="Close">✕</button>
+      </div>
+      <div id="editList"></div>
+    </div>
+  </div>
+
+  <!-- Info Modal (How to Use / About / Privacy / Contact) -->
+  <div class="modal-backdrop" id="infoModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="infoTitle">Info</h2>
+        <button class="btn-icon close-modal" aria-label="Close">✕</button>
+      </div>
+      <div class="info-text" id="infoBody"></div>
+    </div>
+  </div>
+
+  <script>
+    // Dynamic PWA Manifest so browsers show the logo when adding to Home Screen / Desktop
+    (function setupManifest() {
+      const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2300f2fe'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='40' fill='%23070b14'/%3E%3Ccircle cx='96' cy='96' r='62' fill='none' stroke='url(%23g)' stroke-width='15' stroke-linecap='round'/%3E%3Cpath d='M66 98l21 21 41-44' fill='none' stroke='url(%23g)' stroke-width='16' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
+      const manifest = {
+        name: "Live Habit Tracker",
+        short_name: "Habit Track",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#050811",
+        theme_color: "#050811",
+        icons: [
+          { src: iconSvg, sizes: "192x192", type: "image/svg+xml" },
+          { src: iconSvg, sizes: "512x512", type: "image/svg+xml" }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      const link = document.createElement("link");
+      link.rel = "manifest";
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    })();
+
+    const STORE_KEY = "live_habit_tracker_v2";
+    const DEFAULT_HABITS = [
+      { id: "h1", name: "Morning Workout / Gym", cat: "Fitness", target: "45 mins" },
+      { id: "h2", name: "Deep Work / Coding", cat: "Career", target: "60 mins" },
+      { id: "h3", name: "Read 20 Pages", cat: "Learning", target: "20 pages" },
+      { id: "h4", name: "Drink 3L Water", cat: "Health", target: "3 litres" },
+      { id: "h5", name: "Meditation / Walk", cat: "Mindset", target: "15 mins" }
+    ];
+
+    let state = loadState();
+    let selectedDate = new Date();
+    selectedDate.setHours(0, 0, 0, 0);
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { habits: [...DEFAULT_HABITS], logs: {} };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    }
+
+    function dateKey(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatDisplayDate(d) {
+      return d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+    }
+
+    function getHabitStreak(habitId, fromDate) {
+      let streak = 0;
+      let cursor = new Date(fromDate);
+      while (true) {
+        const k = dateKey(cursor);
+        const dayLog = state.logs[k] || {};
+        if (dayLog[habitId]) {
+          streak++;
+          cursor.setDate(cursor.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    function getOverallStreaks() {
+      let active = 0;
+      let best = 0;
+      let today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      for (let i = 0; i < 365; i++) {
+        let d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const k = dateKey(d);
+        const doneCount = Object.values(state.logs[k] || {}).filter(Boolean).length;
+        if (state.habits.length > 0 && doneCount === state.habits.length) {
+          active++;
+        } else if (i === 0) {
+          continue;
+        } else {
+          break;
+        }
+      }
+
+      const keys = Object.keys(state.logs).sort();
+      let cur = 0;
+      let prev = null;
+      keys.forEach(k => {
+        const doneCount = Object.values(state.logs[k] || {}).filter(Boolean).length;
+        if (state.habits.length > 0 && doneCount >= state.habits.length) {
+          const dt = new Date(k + "T00:00:00");
+          if (prev && (dt - prev) / 86400000 === 1) cur++;
+          else cur = 1;
+          if (cur > best) best = cur;
+          prev = dt;
+        } else {
+          cur = 0;
+          prev = null;
+        }
+      });
+
+      return { active, best: Math.max(best, active) };
+    }
+
+    function setRing(id, pct) {
+      const circ = 207.35;
+      const offset = circ - (circ * Math.min(100, Math.max(0, pct)) / 100);
+      document.getElementById(id).style.strokeDashoffset = offset;
+    }
+
+    function render() {
+      const key = dateKey(selectedDate);
+      const todayKey = dateKey(new Date());
+      const dayLog = state.logs[key] || {};
+      const total = state.habits.length;
+      const done = state.habits.filter(h => dayLog[h.id]).length;
+      const dailyPct = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById("dateTitle").textContent = formatDisplayDate(selectedDate);
+      document.getElementById("dateSub").textContent = `${done} of ${total} completed`;
+      document.getElementById("todayBtn").style.opacity = key === todayKey ? "1" : "0.65";
+      document.getElementById("habitCount").textContent = total;
+
+      // Weekly & Monthly %
+      let wDone = 0, wTotal = 0;
+      for (let i = 0; i < 7; i++) {
+        let d = new Date(selectedDate);
+        d.setDate(selectedDate.getDate() - i);
+        const l = state.logs[dateKey(d)] || {};
+        wDone += state.habits.filter(h => l[h.id]).length;
+        wTotal += total;
+      }
+      const weeklyPct = wTotal ? Math.round((wDone / wTotal) * 100) : 0;
+
+      const yr = selectedDate.getFullYear();
+      const mo = selectedDate.getMonth();
+      const daysInMo = new Date(yr, mo + 1, 0).getDate();
+      let mDone = 0, mTotal = total * daysInMo;
+      for (let day = 1; day <= daysInMo; day++) {
+        const k = dateKey(new Date(yr, mo, day));
+        const l = state.logs[k] || {};
+        mDone += state.habits.filter(h => l[h.id]).length;
+      }
+      const monthlyPct = mTotal ? Math.round((mDone / mTotal) * 100) : 0;
+
+      setRing("dailyRing", dailyPct);
+      setRing("weeklyRing", weeklyPct);
+      setRing("monthlyRing", monthlyPct);
+      document.getElementById("dailyPct").textContent = `${dailyPct}%`;
+      document.getElementById("weeklyPct").textContent = `${weeklyPct}%`;
+      document.getElementById("monthlyPct").textContent = `${monthlyPct}%`;
+
+      const streaks = getOverallStreaks();
+      document.getElementById("activeStreak").textContent = `${streaks.active} days`;
+      document.getElementById("bestStreak").textContent = `${streaks.best} days`;
+
+      // Render Checklist
+      const list = document.getElementById("habitList");
+      list.innerHTML = "";
+      if (!state.habits.length) {
+        list.innerHTML = `<div class="card" style="text-align:center;color:var(--muted)">No habits yet. Click <b>+ Add Habit</b> to begin!</div>`;
+      } else {
+        state.habits.forEach(h => {
+          const isDone = !!dayLog[h.id];
+          const s = getHabitStreak(h.id, selectedDate);
+          const item = document.createElement("div");
+          item.className = "habit-item" + (isDone ? " done" : "");
+          item.innerHTML = `
+            <div class="checkbox">
+              <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="habit-body">
+              <div class="habit-name">${escapeHtml(h.name)}</div>
+              <div class="habit-meta">
+                <span class="cat-tag">${escapeHtml(h.cat)}</span>
+                <span>${escapeHtml(h.target)}</span>
+              </div>
+            </div>
+            <div class="habit-streak">🔥 ${s}</div>
+          `;
+          item.addEventListener("click", () => toggleHabit(h.id));
+          list.appendChild(item);
+        });
+      }
+
+      renderWeeklyChart();
+      renderCalendar(yr, mo, daysInMo, todayKey);
+    }
+
+    function toggleHabit(id) {
+      const k = dateKey(selectedDate);
+      if (!state.logs[k]) state.logs[k] = {};
+      const nextVal = !state.logs[k][id];
+      state.logs[k][id] = nextVal;
+      saveState();
+      if (nextVal) launchConfetti();
+      render();
+    }
+
+    function renderWeeklyChart() {
+      const wrap = document.getElementById("weeklyChart");
+      wrap.innerHTML = "";
+      const total = state.habits.length || 1;
+      for (let i = 6; i >= 0; i--) {
+        let d = new Date(selectedDate);
+        d.setDate(selectedDate.getDate() - i);
+        const l = state.logs[dateKey(d)] || {};
+        const done = state.habits.filter(h => l[h.id]).length;
+        const pct = Math.round((done / total) * 100);
+        const col = document.createElement("div");
+        col.className = "bar-col";
+        col.innerHTML = `
+          <div class="bar-track"><div class="bar-fill" style="height:${pct}%"></div></div>
+          <span class="bar-day">${d.toLocaleDateString("en-IN", { weekday: "short" }).slice(0,2)}</span>
+        `;
+        wrap.appendChild(col);
+      }
+    }
+
+    function renderCalendar(yr, mo, daysInMo, todayKey) {
+      const grid = document.getElementById("calGrid");
+      document.getElementById("calTitle").textContent =
+        new Date(yr, mo, 1).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+      grid.innerHTML = "";
+      ["S","M","T","W","T","F","S"].forEach(n => {
+        const dn = document.createElement("div");
+        dn.className = "cal-day-name";
+        dn.textContent = n;
+        grid.appendChild(dn);
+      });
+      const firstDay = new Date(yr, mo, 1).getDay();
+      for (let b = 0; b < firstDay; b++) grid.appendChild(document.createElement("div"));
+
+      const total = state.habits.length || 1;
+      for (let day = 1; day <= daysInMo; day++) {
+        const d = new Date(yr, mo, day);
+        const k = dateKey(d);
+        const done = state.habits.filter(h => (state.logs[k] || {})[h.id]).length;
+        const ratio = done / total;
+        const cell = document.createElement("div");
+        let cls = "cal-cell";
+        if (ratio === 1 && state.habits.length > 0) cls += " lvl-3";
+        else if (ratio >= 0.5) cls += " lvl-2";
+        else if (ratio > 0) cls += " lvl-1";
+        if (k === todayKey) cls += " is-today";
+        cell.className = cls;
+        cell.textContent = day;
+        cell.addEventListener("click", () => {
+          selectedDate = d;
+          render();
+        });
+        grid.appendChild(cell);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[s]));
+    }
+
+    // Mini Confetti Burst
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    let animId = null;
+
+    function launchConfetti() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#00f2fe", "#2563eb", "#10b981", "#fbbf24", "#ffffff"];
+      for (let i = 0; i < 38; i++) {
+        particles.push({
+          x: canvas.width / 2,
+          y: canvas.height * 0.45,
+          vx: (Math.random() - 0.5) * 11,
+          vy: (Math.random() - 0.9) * 10,
+          size: Math.random() * 6 + 3,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1
+        });
+      }
+      if (!animId) animateConfetti();
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter(p => p.life > 0);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.35;
+        p.life -= 0.022;
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+      });
+      if (particles.length) animId = requestAnimationFrame(animateConfetti);
+      else { ctx.clearRect(0, 0, canvas.width, canvas.height); animId = null; }
+    }
+
+    // Events
+    document.getElementById("prevDayBtn").onclick = () => { selectedDate.setDate(selectedDate.getDate() - 1); render(); };
+    document.getElementById("nextDayBtn").onclick = () => { selectedDate.setDate(selectedDate.getDate() + 1); render(); };
+    document.getElementById("todayBtn").onclick = () => { selectedDate = new Date(); selectedDate.setHours(0,0,0,0); render(); };
+
+    document.getElementById("resetBtn").onclick = () => {
+      if (confirm("Reset all habit progress and restore default habits?")) {
+        localStorage.removeItem(STORE_KEY);
+        state = { habits: [...DEFAULT_HABITS], logs: {} };
+        saveState();
+        render();
+      }
+    };
+
+    const openModal = id => document.getElementById(id).classList.add("open");
+    const closeAllModals = () => document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+
+    document.getElementById("openAddBtn").onclick = () => openModal("addModal");
+    document.getElementById("editHabitsBtn").onclick = () => {
+      const el = document.getElementById("editList");
+      el.innerHTML = "";
+      state.habits.forEach(h => {
+        const row = document.createElement("div");
+        row.className = "edit-row";
+        row.innerHTML = `<div><strong>${escapeHtml(h.name)}</strong><div style="font-size:0.74rem;color:var(--muted)">${escapeHtml(h.cat)} • ${escapeHtml(h.target)}</div></div><button class="btn-del">Delete</button>`;
+        row.querySelector(".btn-del").onclick = () => {
+          state.habits = state.habits.filter(x => x.id !== h.id);
+          saveState();
+          render();
+          row.remove();
+        };
+        el.appendChild(row);
+      });
+      openModal("editModal");
+    };
+
+    document.getElementById("addForm").onsubmit = e => {
+      e.preventDefault();
+      const name = document.getElementById("hName").value.trim();
+      const cat = document.getElementById("hCat").value;
+      const target = document.getElementById("hTarget").value.trim();
+      if (!name) return;
+      state.habits.push({ id: "h_" + Date.now(), name, cat, target });
+      saveState();
+      e.target.reset();
+      closeAllModals();
+      render();
+    };
+
+    const INFO_CONTENT = {
+      how: {
+        title: "How to Use",
+        body: "<ul><li>Tap any habit card to mark it complete and trigger your streak.</li><li>Use arrows or the <b>TODAY</b> badge to review past or live dates.</li><li>Add custom goals using <b>+ Add Habit</b> or remove old ones from <b>Edit Habits</b>.</li><li><b>Install as App:</b> On iPhone Safari tap <b>Share → Add to Home Screen</b>. On Android/Desktop Chrome tap the menu → <b>Install / Add to Home Screen</b>.</li></ul>"
+      },
+      about: {
+        title: "About Live Habit Tracker",
+        body: "<p>Live Habit Tracker is a fast, distraction-free daily discipline tool designed to help you build unstoppable streaks with visual progress rings, heatmaps, and zero login clutter.</p>"
+      },
+      privacy: {
+        title: "Privacy Policy",
+        body: "<p>All your habits and daily completion logs are stored <b>100% locally</b> inside your browser using <code>localStorage</code>. We do not upload, sell, or share your personal habit data with any server.</p>"
+      },
+      contact: {
+        title: "Contact Us",
+        body: "<p>Have feedback, feature requests, or collaboration ideas? Reach out via our website or GitHub repository anytime.</p>"
+      }
+    };
+
+    document.querySelectorAll(".footer-btn").forEach(btn => {
+      btn.onclick = () => {
+        const key = btn.getAttribute("data-modal");
+        document.getElementById("infoTitle").textContent = INFO_CONTENT[key].title;
+        document.getElementById("infoBody").innerHTML = INFO_CONTENT[key].body;
+        openModal("infoModal");
+      };
+    });
+
+    document.querySelectorAll(".close-modal").forEach(b => b.onclick = closeAllModals);
+    document.querySelectorAll(".modal-backdrop").forEach(bg => {
+      bg.addEventListener("click", e => { if (e.target === bg) closeAllModals(); });
+    });
+
+    render();
+  </script>
+</body>
+</html>
